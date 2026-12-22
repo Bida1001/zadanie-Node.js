@@ -1,2 +1,3 @@
 # zadanie-Node.js
-zrobione
+proste, bo takie trzeba było.
+login i hasło to : `admin`
