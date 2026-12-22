@@ -5,16 +5,41 @@ const path = require("path");
 const app = express();
 const www_adres = path.join(__dirname, "www")
 
+app.use(express.urlencoded({ extended: true }));
+
+let loggedIn = false;
+
 // Middleware 1: prosty logger
 app.use((req, res, next) => {
   console.log(req.method, req.url);
   next();
 });
 
-// Middleware 2: ukrywa tajny.html
+app.post("/login", (req, res) => {
+  if (req.body.user === "admin" && req.body.pass === "admin") {
+    loggedIn = true;
+    return res.redirect("/");
+  }
+
+  res.send("Błędne dane!");
+});
+
+app.get("/login", (req, res) => {
+  res.send(`
+    <form method="POST" action="/login">
+      <input name="user" placeholder="Login">
+      <input name="pass" type="password" placeholder="Hasło">
+      <button>Zaloguj</button>
+    </form>
+  `);
+});
+
 app.use((req, res, next) => {
-  req.hidden = "tajny.html";
-  next();
+  if (req.path === "/login" || loggedIn) {
+    return next();
+  }
+
+  res.redirect("/login");
 });
 
 // Trasa główna – lista plików
