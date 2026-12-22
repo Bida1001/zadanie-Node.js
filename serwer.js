@@ -3,6 +3,7 @@ const fs = require("fs");
 const path = require("path");
 
 const app = express();
+const www_adres = path.join(__dirname, "www")
 
 // Middleware 1: prosty logger
 app.use((req, res, next) => {
@@ -18,7 +19,7 @@ app.use((req, res, next) => {
 
 // Trasa główna – lista plików
 app.get("/", (req, res) => {
-  const files = fs.readdirSync(path.join(__dirname, "www"))
+  const files = fs.readdirSync(www_adres)
     .filter(f => f !== req.hidden);
 
   res.send(`
@@ -30,6 +31,6 @@ app.get("/", (req, res) => {
 });
 
 // Serwowanie plików z /www
-app.use(express.static(path.join(__dirname, "www")));
+app.use(express.static(www_adres));
 
 app.listen(3000, () => console.log("http://localhost:3000"));
