@@ -3,13 +3,18 @@ const fs = require("fs");
 const path = require("path");
 
 const app = express();
-const www_adres = path.join(__dirname, "www")
+const www_adres = path.join(__dirname, "www");
 
 app.use(express.urlencoded({ extended: true }));
+app.use(express.static(www_adres));
 
 let loggedIn = false;
 
-// Middleware 1: prosty logger
+app.use((req, res, next) => {
+  req.hidden = "css";
+  next();
+});
+
 app.use((req, res, next) => {
   console.log(req.method, req.url);
   next();
@@ -26,11 +31,21 @@ app.post("/login", (req, res) => {
 
 app.get("/login", (req, res) => {
   res.send(`
-    <form method="POST" action="/login">
-      <input name="user" placeholder="Login">
-      <input name="pass" type="password" placeholder="Hasło">
-      <button>Zaloguj</button>
-    </form>
+    <!DOCTYPE html>
+    <html lang="pl">
+    <head>
+      <meta charset="UTF-8">
+      <link rel="stylesheet" href="/css/style.css">
+      <title>Moje pliki - login</title>
+    </head>
+    <body>
+      <form method="POST" action="/login">
+        <input name="user" placeholder="Login">
+        <input name="pass" type="password" placeholder="Hasło">
+        <button>Zaloguj</button>
+      </form>
+    </body>
+    </html>
   `);
 });
 
@@ -42,20 +57,28 @@ app.use((req, res, next) => {
   res.redirect("/login");
 });
 
-// Trasa główna – lista plików
 app.get("/", (req, res) => {
-  const files = fs.readdirSync(www_adres)
-    .filter(f => f !== req.hidden);
+  const files = fs.readdirSync(www_adres).filter((f) => f !== req.hidden);
 
   res.send(`
-    <h1>Pliki w /www</h1>
-    <ul>
-      ${files.map(f => `<li><a href="/${f}" target="_blank">${f}</a></li>`).join("")}
-    </ul>
+    <!DOCTYPE html>
+    <html lang="pl">
+    <head>
+      <meta charset="UTF-8">
+      <link rel="stylesheet" href="/css/style.css">
+      <title>Moje pliki</title>
+    </head>
+    <body>
+      <h1>Pliki w /www</h1>
+      <ul>
+        ${files.map((f) => `<li><a href="/${f}" target="_blank">${f}</a></li>`).join("")}
+      </ul>
+    </body>
+    </html>
+    
   `);
 });
 
-// Serwowanie plików z /www
 app.use(express.static(www_adres));
 
 app.listen(3000, () => console.log("http://localhost:3000"));
